@@ -243,14 +243,19 @@ public class ControlWindow extends JFrame implements WindowListener {
                     }
                     if (sizesOkToExport) {
                         final JFileChooser fileChooser = new JFileChooser();
+                        fileChooser.setFileFilter(new javax.swing.filechooser.FileNameExtensionFilter("GIF Image", "gif"));
                         if (fileChooser.showSaveDialog(ControlWindow.this) == JFileChooser.APPROVE_OPTION) {
+                            File outputFile = fileChooser.getSelectedFile();
+                            if (!outputFile.getName().toLowerCase().endsWith(".gif")) {
+                                outputFile = new File(outputFile.getParentFile(), outputFile.getName() + ".gif");
+                            }
                             final ExportProgressDialog progressDialog = new ExportProgressDialog(ControlWindow.this,
-                                    images.length, fileChooser.getSelectedFile().getAbsolutePath());
+                                    images.length, outputFile.getAbsolutePath());
                             progressDialog.pack();
                             SwingUtil.moveToScreenCenter(progressDialog);
                             progressDialog.setVisible(true);
                             GifExportThread exportThread = new GifExportThread(ControlWindow.this, progressDialog,
-                                    images, sliderDelay.getValue(), fileChooser.getSelectedFile(),
+                                    images, sliderDelay.getValue(), outputFile,
                                     cbLoopGif.isSelected());
                             exportThread.start();
                         }
