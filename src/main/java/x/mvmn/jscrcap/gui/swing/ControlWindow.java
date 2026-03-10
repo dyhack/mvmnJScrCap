@@ -243,14 +243,36 @@ public class ControlWindow extends JFrame implements WindowListener {
                     }
                     if (sizesOkToExport) {
                         final JFileChooser fileChooser = new JFileChooser();
+                        // 添加GIF文件过滤器
+                        fileChooser.setFileFilter(new javax.swing.filechooser.FileFilter() {
+                            @Override
+                            public boolean accept(File f) {
+                                return f.isDirectory() || f.getName().toLowerCase().endsWith(".gif");
+                            }
+                            
+                            @Override
+                            public String getDescription() {
+                                return "GIF Files (*.gif)";
+                            }
+                        });
+                        // 设置默认文件名后缀
+                        fileChooser.setSelectedFile(new File("animation.gif"));
+                        
                         if (fileChooser.showSaveDialog(ControlWindow.this) == JFileChooser.APPROVE_OPTION) {
+                            File selectedFile = fileChooser.getSelectedFile();
+                            // 确保文件名有.gif后缀
+                            String fileName = selectedFile.getName();
+                            if (!fileName.toLowerCase().endsWith(".gif")) {
+                                selectedFile = new File(selectedFile.getParent(), fileName + ".gif");
+                            }
+                            
                             final ExportProgressDialog progressDialog = new ExportProgressDialog(ControlWindow.this,
-                                    images.length, fileChooser.getSelectedFile().getAbsolutePath());
+                                    images.length, selectedFile.getAbsolutePath());
                             progressDialog.pack();
                             SwingUtil.moveToScreenCenter(progressDialog);
                             progressDialog.setVisible(true);
                             GifExportThread exportThread = new GifExportThread(ControlWindow.this, progressDialog,
-                                    images, sliderDelay.getValue(), fileChooser.getSelectedFile(),
+                                    images, sliderDelay.getValue(), selectedFile,
                                     cbLoopGif.isSelected());
                             exportThread.start();
                         }
